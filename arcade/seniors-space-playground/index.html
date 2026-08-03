@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#123047" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Space Play" />
+  <meta name="description" content="Seniors Space Playground — a gentle Galaga remake for Stevie's Arcade" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Seniors Space Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <p class="site-back">
+      <a href="../../index.html#arcade">← Stevie's Arcade</a>
+    </p>
+    <header class="brand-bar" aria-label="Game title">
+      <p class="brand">Seniors Space Playground</p>
+      <p class="tagline">A gentle Galaga for sharp eyes &amp; steady hands</p>
+      <p class="hi-score" id="hi-score" aria-live="polite">HI — 0</p>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game" width="480" height="640" aria-label="Seniors Space Playground game canvas"></canvas>
+
+      <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="panel">
+          <h1 id="overlay-title" class="panel-brand">Seniors Space Playground</h1>
+          <p id="overlay-msg" class="panel-msg">Protect the playground. Clear the sky.</p>
+          <ul class="howto" id="howto">
+            <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or move pad — steer</li>
+            <li>Phone: drag ship on screen, or use move pad toggle</li>
+            <li>Stay in bottom quarter — slide up/back to dodge</li>
+            <li><kbd>Space</kbd> or <strong>Fire</strong> — shoot</li>
+            <li>Boss tractor beam capture → free for dual fighters</li>
+            <li>Every 3rd wave = Challenge Stage</li>
+            <li>Extra life every 50,000 points</li>
+            <li>Waves 10 / 20 / 30… — mega boss; break weapons, then core</li>
+          </ul>
+          <p id="final-score" class="final-score hidden"></p>
+          <p id="new-record" class="new-record hidden">New high score!</p>
+
+          <div class="name-entry" id="name-entry">
+            <label class="name-label" for="pilot-name">Your 3-letter name</label>
+            <div class="name-row">
+              <input
+                id="pilot-name"
+                class="name-input"
+                type="text"
+                maxlength="3"
+                minlength="3"
+                pattern="[A-Za-z]{3}"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                autocapitalize="characters"
+                aria-describedby="name-hint"
+                placeholder="AAA"
+              />
+              <button type="button" id="btn-save-name" class="btn ghost name-save">Save</button>
+            </div>
+            <p class="name-hint" id="name-hint">Saved on this device. High scores keep your initials.</p>
+          </div>
+
+          <button type="button" id="btn-start" class="btn primary">Start Game</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="hud" aria-live="polite">
+      <div class="hud-block">
+        <span class="hud-label">Score</span>
+        <span id="score" class="hud-value">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Wave</span>
+        <span id="wave" class="hud-value">1</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Lives</span>
+        <span id="lives" class="hud-value">3</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Dual</span>
+        <span id="dual" class="hud-value">—</span>
+      </div>
+    </aside>
+
+    <section class="mobile-bar" aria-label="Mobile control options">
+      <label class="switch-row" for="toggle-dpad">
+        <span class="switch-copy">
+          <span class="switch-title">Move pad</span>
+          <span class="switch-hint" id="dpad-hint">Up · Down · Left · Right buttons</span>
+        </span>
+        <span class="switch">
+          <input type="checkbox" id="toggle-dpad" role="switch" checked />
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </span>
+      </label>
+      <p class="drag-hint" id="drag-hint">Drag on the playfield to move. Fire stays below.</p>
+    </section>
+
+    <div class="controls" id="controls" aria-label="Touch controls">
+      <div class="dpad" id="dpad">
+        <button type="button" id="btn-left" class="btn control" aria-label="Move left">◀ Left</button>
+        <button type="button" id="btn-up" class="btn control" aria-label="Move up">▲ Up</button>
+        <button type="button" id="btn-right" class="btn control" aria-label="Move right">Right ▶</button>
+        <button type="button" id="btn-down" class="btn control" aria-label="Move back">▼ Back</button>
+      </div>
+      <button type="button" id="btn-fire" class="btn control fire" aria-label="Fire">Fire</button>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-actions">
+        <button type="button" id="btn-pause" class="btn ghost">Pause</button>
+        <button type="button" id="btn-mute" class="btn ghost" aria-pressed="false">Sound: On</button>
+      </div>
+      <label class="pace">
+        <span>Pace</span>
+        <select id="pace" aria-label="Game pace">
+          <option value="0.7">Relaxed</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.25">Brisk</option>
+        </select>
+      </label>
+    </footer>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

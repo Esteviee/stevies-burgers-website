@@ -1,0 +1,19 @@
+{
+  "name": "Seniors Space Playground",
+  "short_name": "Space Play",
+  "description": "A gentle Galaga remake for Stevie's Arcade",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1a2a",
+  "theme_color": "#123047",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
